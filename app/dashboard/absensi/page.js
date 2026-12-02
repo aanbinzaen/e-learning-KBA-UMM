@@ -19,7 +19,8 @@ export default async function Absensi({ searchParams }) {
   const oleh = Object.fromEntries((abs || []).map((a) => [a.pertemuan_id, a.dicatat_oleh]));
   const sekarang = Date.now();
   const fokus = (daftar || []).find((p) => p.id === searchParams?.p);
-  const dibuka = (daftar || []).filter((p) => p.absensi_buka && p.id !== fokus?.id);
+  // yang sudah diisi (hadir/izin/sakit) tidak ditampilkan lagi; hanya absen yang belum
+  const dibuka = (daftar || []).filter((p) => p.absensi_buka && p.id !== fokus?.id && !status[p.id]);
   const terlaksana = (daftar || []).filter((p) => new Date(p.waktu).getTime() <= sekarang || status[p.id]);
   const hadir = terlaksana.filter((p) => status[p.id] === "hadir").length;
   const persen = terlaksana.length ? Math.round((hadir / terlaksana.length) * 100) : 0;
@@ -32,7 +33,13 @@ export default async function Absensi({ searchParams }) {
         <p className="text-sm text-tinta/70">{pg.grup?.kelas?.jenis_kelamin} · {pg.grup?.kelas?.tingkat} · {pg.grup?.nama}</p>
       </section>
 
-      {fokus && (
+      {fokus && status[fokus.id] && (
+        <section className="rounded-kartu border-2 border-hijau/25 bg-hijau-muda p-4">
+          <p className="font-semibold text-hijau-tua">Alhamdulillah, absen Anda sudah tercatat: {LABEL[status[fokus.id]]}.</p>
+          <p className="text-sm text-tinta/70">{fokus.judul} · {tanggalIndo(fokus.waktu)}</p>
+        </section>
+      )}
+      {fokus && !status[fokus.id] && (
         <section className={`rounded-kartu p-5 ${fokus.absensi_buka ? "bg-hijau text-white" : "border-2 border-kuning bg-white"}`}>
           <p className={`text-sm ${fokus.absensi_buka ? "text-white/80" : "text-tinta/70"}`}>{fokus.absensi_buka ? "Absensi dibuka" : "Absensi pertemuan ini sedang ditutup"}</p>
           <h2 className="text-xl font-bold">{fokus.judul}</h2>
@@ -50,7 +57,7 @@ export default async function Absensi({ searchParams }) {
           <TombolAbsen pertemuanId={p.id} awal={status[p.id] || null} dikunci={oleh[p.id] === "pengajar"} />
         </section>
       ))}
-      {!dibuka.length && !fokus && <p className="kartu text-tinta/70">Tidak ada absensi yang sedang dibuka. Pengajar akan membukanya saat pertemuan berlangsung.</p>}
+      {!dibuka.length && !fokus && <p className="kartu text-tinta/70">Alhamdulillah, tidak ada absen yang tertinggal. Pengajar akan membuka absensi baru saat pertemuan berlangsung.</p>}
 
       <section className="kartu space-y-3">
         <h2 className="text-lg font-semibold text-hijau">Kehadiran saya: {persen}%</h2>

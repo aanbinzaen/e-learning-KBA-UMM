@@ -54,7 +54,8 @@ export default async function Dashboard() {
   const berlangsung = daftarPertemuan.find((x) => { const t = new Date(x.waktu).getTime(); return t >= kini - 3 * 3600e3 && t <= kini + 30 * 60e3; });
   const berikutnya = [...daftarPertemuan].filter((x) => new Date(x.waktu).getTime() > kini).sort((a, b) => new Date(a.waktu) - new Date(b.waktu))[0];
   const fokus = berlangsung || berikutnya;
-  const absenDibuka = daftarPertemuan.filter((x) => x.absensi_buka);
+  // hanya absen yang dibuka dan belum diisi peserta ini (yang sudah hadir/izin/sakit tidak ditampilkan lagi)
+  const absenDibuka = daftarPertemuan.filter((x) => x.absensi_buka && !absensiSaya[x.id]);
   const statusFokus = fokus ? absensiSaya[fokus.id] : null;
 
   const pengumuman = p?.role === "peserta" ? await ambilPengumuman(3) : [];
