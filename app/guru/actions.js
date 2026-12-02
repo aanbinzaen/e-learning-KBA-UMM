@@ -143,7 +143,7 @@ export async function ubahAbsensiBuka(pertemuanId, buka) {
   await s.supabase.from("pertemuan").update({ absensi_buka: buka }).eq("id", pertemuanId);
   if (buka) {
     const { data: p } = await s.supabase.from("pertemuan").select("judul,grup_id").eq("id", pertemuanId).maybeSingle();
-    if (p) await kirimPush({ topik: "kelas", grupId: p.grup_id, kecuali: s.user.id, judul: "Absensi dibuka", isi: `${p.judul} · ketuk untuk mengisi kehadiran`, url: "/dashboard/absensi" });
+    if (p) await kirimPush({ topik: "kelas", grupId: p.grup_id, kecuali: s.user.id, judul: "Absensi dibuka", isi: `${p.judul} · Bismillah, ketuk untuk mengisi kehadiran`, url: "/dashboard/absensi" });
   }
   segarkan(pertemuanId);
   revalidatePath("/dashboard/absensi");
@@ -192,7 +192,7 @@ export async function ubahKuis(kuisId, _prev, fd) {
   const { data: lama } = await s.supabase.from("kuis").select("diterbitkan,grup_id").eq("id", kuisId).maybeSingle();
   const { error } = await s.supabase.from("kuis").update({ judul, diterbitkan: terbit, boleh_ulang: fd.get("boleh_ulang") === "on" }).eq("id", kuisId);
   if (error) return TIDAK;
-  if (terbit && lama && !lama.diterbitkan) await kirimPush({ topik: "kuis", grupId: lama.grup_id, kecuali: s.user.id, judul: "Kuis baru", isi: judul, url: `/dashboard/kuis/${kuisId}` });
+  if (terbit && lama && !lama.diterbitkan) await kirimPush({ topik: "kuis", grupId: lama.grup_id, kecuali: s.user.id, judul: "Kuis baru, semoga dimudahkan", isi: judul, url: `/dashboard/kuis/${kuisId}` });
   revalidatePath(`/guru/kuis/${kuisId}`); revalidatePath("/dashboard/kelas");
   return { ok: terbit ? "Tersimpan. Kuis terlihat oleh peserta." : "Tersimpan sebagai draf (belum terlihat peserta)." };
 }
@@ -267,7 +267,7 @@ export async function nilaiEsai(percobaanId, kuisId, _prev, fd) {
   if (error || data?.galat) return TIDAK;
   if (sebelum?.status === "menunggu" && !data.menunggu) {
     const { data: ku } = await s.supabase.from("kuis").select("judul").eq("id", kuisId).maybeSingle();
-    await kirimPush({ topik: "kuis", profilIds: [sebelum.profile_id], judul: "Nilai kuis sudah keluar", isi: `${ku?.judul || "Kuis"} · nilai ${data.nilai}`, url: `/dashboard/kuis/${kuisId}` });
+    await kirimPush({ topik: "kuis", profilIds: [sebelum.profile_id], judul: "Nilai kuis sudah keluar", isi: `${ku?.judul || "Kuis"} · nilai ${data.nilai}. Barakallahu fiik.`, url: `/dashboard/kuis/${kuisId}` });
   }
   revalidatePath(`/guru/kuis/${kuisId}/nilai`); revalidatePath(`/guru/kuis/${kuisId}`); revalidatePath("/guru/rekap"); revalidatePath("/dashboard/kelas");
   return { ok: data.menunggu ? "Tersimpan. Masih ada esai yang belum diberi skor." : `Tersimpan. Nilai akhir peserta: ${data.nilai}.` };
@@ -284,7 +284,7 @@ export async function kirimPengingat(pertemuanId, _prev) {
   const s = await sesiGuru(); if (!s) return TIDAK;
   const { data: p } = await s.supabase.from("pertemuan").select("judul,waktu,grup_id,grup(nama)").eq("id", pertemuanId).maybeSingle();
   if (!p) return TIDAK;
-  const r = await kirimPush({ topik: "kelas", grupId: p.grup_id, kecuali: s.user.id, judul: `Pengingat: ${p.judul}`, isi: `${p.grup?.nama || "Kelas"} · ${tanggalIndo(p.waktu)}`, url: `/dashboard/kelas/${pertemuanId}` });
+  const r = await kirimPush({ topik: "kelas", grupId: p.grup_id, kecuali: s.user.id, judul: `Pengingat: ${p.judul}`, isi: `${p.grup?.nama || "Kelas"} · ${tanggalIndo(p.waktu)} · Semoga Allah mudahkan kita hadir`, url: `/dashboard/kelas/${pertemuanId}` });
   if (r.galat) return { galat: "Notifikasi gagal dikirim. Pastikan SQL 11 sudah dijalankan." };
   return { ok: `Pengingat dikirim ke ${r.terkirim} perangkat peserta.` };
 }

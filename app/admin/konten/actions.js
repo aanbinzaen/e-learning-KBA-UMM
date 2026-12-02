@@ -16,7 +16,7 @@ export async function tambahPengumuman(_prev, fd) {
   const { error } = await supabase.from("pengumuman").insert({ judul, isi });
   if (error) return GAGAL;
   segarkan();
-  if (fd.get("notif") === "on") await kirimPush({ topik: "pengumuman", kecuali: user.id, judul: "Pengumuman baru", isi: judul, url: "/" });
+  if (fd.get("notif") === "on") await kirimPush({ topik: "pengumuman", kecuali: user.id, judul: "Pengumuman baru, bismillah", isi: judul, url: "/" });
   return { ok: "Pengumuman diterbitkan." };
 }
 export async function hapusPengumuman(id) {

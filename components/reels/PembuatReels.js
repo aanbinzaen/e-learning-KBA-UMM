@@ -18,7 +18,7 @@ function susunCaption({ judul, pemateri, kelas, ke, isi, mode, idYt, mulai, host
   b.push("", mode === "video" ? "Potongan rekaman kajian KBA-UMM (Kuliah Bahasa Arab Untuk Meraih Mahabatullah)." : "Faidah dari kajian KBA-UMM (Kuliah Bahasa Arab Untuk Meraih Mahabatullah).");
   if (idYt) b.push(`▶️ Rekaman lengkap: https://youtu.be/${idYt}${Number.isFinite(mulai) && mulai ? `?t=${mulai}` : ""}`);
   if (host) b.push(`🌐 Belajar bersama di e-learning: https://${host}`);
-  b.push("", "Semoga bermanfaat, jangan lupa bagikan 🤲", "", "#KBAUMM #BelajarBahasaArab #KajianBahasaArab #RumahDakwahMalang #PesantrenOnline");
+  b.push("", "Semoga Allah jadikan ilmu ini bermanfaat dan memberi hikmah bagi yang menyimaknya. Bagikan agar pahalanya mengalir 🤲", "", "#KBAUMM #BelajarBahasaArab #KajianBahasaArab #RumahDakwahMalang #PesantrenOnline");
   return b.join("\n");
 }
 const tombolGaris = "btn !min-h-[46px] !px-4 border-2 border-hijau/30 text-sm text-hijau hover:bg-hijau-muda disabled:opacity-60";

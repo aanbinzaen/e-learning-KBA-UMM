@@ -34,8 +34,8 @@ export default async function Notifikasi() {
       <section className="kartu">
         <h2 className="mb-3 text-lg font-semibold text-hijau">Kirim pesan khusus</h2>
         <FormAksi aksi={siarkanNotifikasi} kirim="Kirim notifikasi" reset>
-          <div><label className="label" htmlFor="judul">Judul (tampil tebal)</label><input id="judul" name="judul" maxLength={80} className="input" placeholder="Pengingat kelas malam ini" required /></div>
-          <div><label className="label" htmlFor="isi">Isi pesan</label><textarea id="isi" name="isi" rows="3" maxLength={160} className="input !py-3" placeholder="Kelas dimulai pukul 20.00 WIB. Jangan lupa hadir." /></div>
+          <div><label className="label" htmlFor="judul">Judul (tampil tebal)</label><input id="judul" name="judul" maxLength={80} className="input" placeholder="Bismillah, pengingat kelas malam ini" required /></div>
+          <div><label className="label" htmlFor="isi">Isi pesan</label><textarea id="isi" name="isi" rows="3" maxLength={160} className="input !py-3" placeholder="Kelas dimulai pukul 20.00 WIB. Semoga Allah mudahkan kita hadir dan memberkahi ilmunya." /></div>
           <PilihTarget grup={daftarGrup} />
           <div><label className="label" htmlFor="url">Halaman yang dibuka saat diketuk (opsional)</label><input id="url" name="url" className="input" placeholder="/dashboard/kelas" /></div>
         </FormAksi>

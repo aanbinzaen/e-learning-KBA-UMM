@@ -7,7 +7,7 @@ export default function FormLupa() {
   const [kode, setKode] = useState("");
   const [kelas, setKelas] = useState("");
   const pilih = DAFTAR_KELAS.find((x) => x.kelas === kelas);
-  const teks = (k) => `Assalamu'alaikum, saya lupa password KB-UMM.\nNama: ${nama || "-"}\nKode peserta: ${kode || "-"}\nKelas: ${k || "-"}\nMohon dibantu atur ulang password. Jazakumullahu khairan.`;
+  const teks = (k) => `Bismillah. Assalamu'alaikum warahmatullahi wabarakatuh, saya lupa password KB-UMM.\nNama: ${nama || "-"}\nKode peserta: ${kode || "-"}\nKelas: ${k || "-"}\nMohon dibantu atur ulang password. Semoga Allah memudahkan urusan kita dan membalas kebaikan Bapak/Ibu. Jazakumullahu khairan.`;
   return (
     <div className="space-y-4">
       <div><label className="label" htmlFor="ln">Nama lengkap</label><input id="ln" className="input" value={nama} onChange={(e) => setNama(e.target.value)} autoComplete="name" /></div>

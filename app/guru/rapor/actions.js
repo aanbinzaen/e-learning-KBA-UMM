@@ -22,7 +22,7 @@ export async function simpanCatatan(profilId, _prev, fd) {
   const penulis = pj?.nama_tampil || pj?.nama || s.profil.nama_lengkap;
   const { error } = await s.supabase.from("rapor_catatan").upsert({ profile_id: profilId, catatan: teks, penulis, diubah_oleh: s.user.id, diubah_pada: new Date().toISOString() });
   if (error) return { galat: "Gagal menyimpan catatan. Pastikan SQL 13 sudah dijalankan dan Anda mengampu grup peserta ini." };
-  await kirimPush({ profilIds: [profilId], judul: "Catatan baru di rapor Anda", isi: `${penulis} menulis catatan pada rapor Anda.`, url: "/dashboard/rapor" });
+  await kirimPush({ profilIds: [profilId], judul: "Catatan baru di rapor Anda", isi: `${penulis} menulis catatan pada rapor Anda. Semoga menjadi penyemangat dan kebaikan.`, url: "/dashboard/rapor" });
   revalidatePath(`/guru/rapor/${profilId}`); revalidatePath("/dashboard/rapor");
   return { ok: "Catatan disimpan. Peserta dapat melihatnya di rapornya." };
 }
