@@ -28,7 +28,7 @@ export default async function Dashboard() {
       supabase.from("absensi").select("pertemuan_id").eq("profile_id", user.id).eq("status", "hadir"),
       supabase.from("pertemuan").select("id,judul,waktu,absensi_buka").eq("grup_id", grup.id).order("waktu", { ascending: false }).limit(12),
       supabase.from("absensi").select("pertemuan_id,status,dicatat_oleh").eq("profile_id", user.id),
-      supabase.from("kuis").select("id,judul").eq("grup_id", grup.id).eq("diterbitkan", true).order("dibuat_pada", { ascending: false }).limit(4),
+      supabase.from("kuis").select("id,judul").eq("grup_id", grup.id).eq("diterbitkan", true).order("dibuat_pada", { ascending: false }).limit(20),
       supabase.from("percobaan").select("kuis_id,nilai").eq("profile_id", user.id),
       supabase.from("rekaman").select("id,judul,youtube_id,video_path,pertemuan_id,mulai_detik,selesai_detik").eq("grup_id", grup.id).order("dibuat_pada", { ascending: false }).limit(5),
     ]);
@@ -147,6 +147,20 @@ export default async function Dashboard() {
           ))}
           {p?.role === "peserta" && !absenDibuka.length && berlangsung && statusFokus?.status !== "hadir" && (
             <p className="rounded-kartu bg-yellow-50 p-3 text-sm text-yellow-900">Anda belum tercatat hadir. Jika tidak masuk lewat Gabung Kelas, tunggu pengajar membuka absensi lalu isi absen mandiri di sini.</p>
+          )}
+
+          {p?.role === "peserta" && kuisDaftar.some((q) => !(q.id in nilaiKuis)) && (
+            <section className="rounded-kartu border-2 border-kuning bg-white p-4">
+              <p className="text-xs font-semibold text-hijau">Kuis belum dikerjakan</p>
+              <ul className="mt-2 space-y-2">
+                {kuisDaftar.filter((q) => !(q.id in nilaiKuis)).map((q) => (
+                  <li key={q.id}><Link href={`/dashboard/kuis/${q.id}`} className="flex items-center justify-between gap-3 rounded-2xl bg-hijau px-4 py-3 text-white">
+                    <span className="font-semibold leading-snug">{q.judul}</span>
+                    <span className="shrink-0 rounded-full bg-kuning px-3 py-1 text-xs font-bold text-hijau-tua">Kerjakan</span>
+                  </Link></li>
+                ))}
+              </ul>
+            </section>
           )}
 
           {p?.role === "peserta" && <PanelAksi item={itemPeserta} kolom={3} />}
