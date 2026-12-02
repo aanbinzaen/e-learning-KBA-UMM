@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { wajibAdmin } from "@/lib/auth";
 import FormPeserta from "./FormPeserta";
+import HapusPeserta from "./HapusPeserta";
 
 export const metadata = { title: "Edit peserta" };
 
@@ -18,6 +19,7 @@ export default async function EditPeserta({ params }) {
       <Link href="/admin/peserta" className="text-sm font-medium text-hijau underline">← Kembali ke daftar</Link>
       <h1 className="text-2xl font-bold text-hijau-tua">{p.nama_lengkap} <span className="font-mono text-base text-tinta/60">{p.kode}</span></h1>
       <FormPeserta p={p} grupId={pg?.grup_id} daftarGrup={daftarGrup || []} />
+      {p.role === "peserta" && <HapusPeserta id={p.id} kode={p.kode} nama={p.nama_lengkap} />}
     </div>
   );
 }

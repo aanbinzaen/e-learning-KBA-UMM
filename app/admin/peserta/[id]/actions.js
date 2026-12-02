@@ -43,3 +43,19 @@ export async function resetPassword(id) {
   await db.from("password_awal").upsert({ profile_id: id, password });
   return { password };
 }
+
+// Hapus permanen akun peserta (login, profil, absensi, nilai kuis, progres, dan langganan notifikasi ikut terhapus).
+// Perlu mengetik kode peserta sebagai konfirmasi. Hanya akun ber-role peserta, dan bukan akun sendiri.
+export async function hapusPeserta(id, _prev, fd) {
+  const { user } = await wajibAdmin();
+  if (id === user.id) return { galat: "Akun yang sedang dipakai tidak bisa dihapus." };
+  const db = supabaseAdmin();
+  const { data: p } = await db.from("profiles").select("id,kode,role").eq("id", id).maybeSingle();
+  if (!p) return { galat: "Akun tidak ditemukan." };
+  if (p.role !== "peserta") return { galat: "Hanya akun peserta yang bisa dihapus di sini. Ubah role atau nonaktifkan akun lainnya." };
+  if (String(fd.get("konfirmasi") || "").trim().toUpperCase() !== String(p.kode).toUpperCase()) return { galat: `Ketik kode ${p.kode} persis untuk mengonfirmasi.` };
+  const { error } = await db.auth.admin.deleteUser(id);
+  if (error) return { galat: "Gagal menghapus akun. Coba lagi, atau nonaktifkan akunnya." };
+  revalidatePath("/admin/peserta");
+  redirect("/admin/peserta");
+}
