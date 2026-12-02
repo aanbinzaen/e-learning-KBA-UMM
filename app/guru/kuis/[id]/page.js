@@ -5,7 +5,7 @@ import FormAksi from "@/components/FormAksi";
 import TombolHapus from "@/components/TombolHapus";
 import BidangSoal from "@/components/BidangSoal";
 import ImporSoal from "./ImporSoal";
-import { ubahKuis, hapusKuis, tambahSoal, ubahSoal, hapusSoal } from "@/app/guru/actions";
+import { ubahKuis, hapusKuis, izinkanUlangKuis, tambahSoal, ubahSoal, hapusSoal } from "@/app/guru/actions";
 
 export const metadata = { title: "Kelola kuis" };
 const HURUF = "ABCDE";
@@ -76,12 +76,13 @@ export default async function KelolaKuis({ params }) {
           {adaEsai && <Link href={`/guru/kuis/${k.id}/nilai`} className="btn-kuning !min-h-[44px] !px-4 text-sm">Nilai esai{menunggu ? ` (${menunggu} menunggu)` : ""}</Link>}
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[460px] text-left text-sm">
-            <thead><tr className="text-tinta/60"><th className="p-3">Nama</th><th className="p-3 text-center">Percobaan</th><th className="p-3 text-right">Nilai terbaik</th></tr></thead>
+          <table className="w-full min-w-[520px] text-left text-sm">
+            <thead><tr className="text-tinta/60"><th className="p-3">Nama</th><th className="p-3 text-center">Percobaan</th><th className="p-3 text-right">Nilai terbaik</th><th className="p-3 text-right">Ulang</th></tr></thead>
             <tbody>{(anggota || []).map((a) => {
               const x = stat[a.profile_id];
               return <tr key={a.profile_id} className="border-t border-hijau/10"><td className="p-3">{a.nama_lengkap}</td><td className="p-3 text-center">{x?.n || 0}</td>
-                <td className="p-3 text-right font-semibold">{x ? (x.terbaik ?? (x.menunggu ? "menunggu penilaian" : "–")) : "–"}</td></tr>;
+                <td className="p-3 text-right font-semibold">{x ? (x.terbaik ?? (x.menunggu ? "menunggu penilaian" : "–")) : "–"}</td>
+                <td className="p-3 text-right">{x ? <TombolHapus aksi={izinkanUlangKuis.bind(null, k.id, a.profile_id)} label="Izinkan mengulang" pesan={`Hapus hasil ${a.nama_lengkap} pada kuis ini agar ia bisa mengerjakan dari awal?`} kelas="rounded-full border border-hijau/30 px-3 py-1.5 text-xs font-medium text-hijau hover:bg-hijau-muda" /> : null}</td></tr>;
             })}</tbody>
           </table>
         </div>

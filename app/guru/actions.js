@@ -7,6 +7,7 @@ import { dariInputWIB } from "@/lib/waktu";
 import { idYouTube, keDetik } from "@/lib/youtube";
 import { validasiSoal } from "@/lib/soal";
 import { kirimPush } from "@/lib/push";
+import { supabaseAdmin } from "@/lib/supabase/server";
 import { tanggalIndo } from "@/lib/data";
 
 // Semua penulisan memakai sesi pengguna, jadi aturan RLS database tetap berlaku
@@ -195,6 +196,18 @@ export async function ubahKuis(kuisId, _prev, fd) {
   if (terbit && lama && !lama.diterbitkan) await kirimPush({ topik: "kuis", grupId: lama.grup_id, kecuali: s.user.id, judul: "Kuis baru, semoga dimudahkan", isi: judul, url: `/dashboard/kuis/${kuisId}` });
   revalidatePath(`/guru/kuis/${kuisId}`); revalidatePath("/dashboard/kelas");
   return { ok: terbit ? "Tersimpan. Kuis terlihat oleh peserta." : "Tersimpan sebagai draf (belum terlihat peserta)." };
+}
+
+// Izinkan satu peserta mengerjakan ulang kuis dari awal: percobaan dan penanda selesai kuis itu dihapus (peserta lain tidak terpengaruh).
+export async function izinkanUlangKuis(kuisId, profileId) {
+  const s = await sesiGuru(); if (!s) return;
+  const { data: k } = await s.supabase.from("kuis").select("id,judul,grup_id").eq("id", kuisId).maybeSingle();
+  if (!k) return; // bukan kuis yang boleh dikelola akun ini
+  const db = supabaseAdmin();
+  await db.from("percobaan").delete().eq("kuis_id", kuisId).eq("profile_id", profileId);
+  await db.from("progres").delete().eq("profile_id", profileId).eq("jenis", "kuis").eq("item_id", kuisId);
+  await kirimPush({ topik: "kuis", profilIds: [profileId], judul: "Silakan ulangi kuis", isi: `${k.judul} · Semoga Allah mudahkan`, url: `/dashboard/kuis/${kuisId}` });
+  revalidatePath(`/guru/kuis/${kuisId}`); revalidatePath("/dashboard"); revalidatePath("/dashboard/kelas");
 }
 
 export async function hapusKuis(kuisId, pertemuanId) {
