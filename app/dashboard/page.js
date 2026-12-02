@@ -4,6 +4,7 @@ import { tanggalIndo, tanggalPendek, ambilPengumuman } from "@/lib/data";
 import TombolGabung from "./TombolGabung";
 import TombolAbsen from "./absensi/TombolAbsen";
 import PanelAksi from "@/components/PanelAksi";
+import KartuPedoman from "@/components/KartuPedoman";
 import Ikon from "@/components/Ikon";
 import LoncengNotifikasi from "@/components/LoncengNotifikasi";
 
@@ -161,6 +162,8 @@ export default async function Dashboard() {
           )}
         </section>
       )}
+
+      {p?.role === "peserta" && <KartuPedoman peran="peserta" />}
 
       {grup && (
         <section className="kartu !p-4">

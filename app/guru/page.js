@@ -6,6 +6,7 @@ import FormAksi from "@/components/FormAksi";
 import FormPdf from "./pertemuan/[id]/FormPdf";
 import FormGambar from "./pertemuan/[id]/FormGambar";
 import PanelAksi from "@/components/PanelAksi";
+import KartuPedoman from "@/components/KartuPedoman";
 import TombolGambarFaidah from "@/components/TombolGambarFaidah";
 import { tambahFaidahGuru } from "./faidah/actions";
 import { tambahPertemuan, simpanTautanKelas, ubahAbsensiBuka, buatKuis, tambahRekaman, tambahCatatan } from "./actions";
@@ -140,6 +141,8 @@ export default async function Guru({ searchParams }) {
         {t && pilihan.length <= 1 && <p className="text-xs text-tinta/70">Kuis, rekaman & materi masuk ke: <b>{t.judul}</b></p>}
         <PanelAksi item={item} />
       </section>
+
+      <KartuPedoman peran="pengajar" />
 
       <section className="space-y-2">
         <h2 className="text-base font-semibold text-hijau">Pertemuan ({daftar?.length || 0})</h2>

@@ -1,6 +1,7 @@
 import { wajibAdmin } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import PanelAksi from "@/components/PanelAksi";
+import KartuPedoman from "@/components/KartuPedoman";
 
 const MENU = [
   { id: "notif", ikon: "lonceng", label: "Kirim notifikasi", href: "/admin/notifikasi", sorot: true },
@@ -38,6 +39,7 @@ export default async function Ringkasan() {
     <div className="space-y-6">
       <h1 className="text-xl font-bold text-hijau-tua">Beranda Admin</h1>
       <PanelAksi item={MENU} kolom={3} />
+      <KartuPedoman peran="admin" />
       <div className="grid grid-cols-3 gap-2 md:grid-cols-5">
         {kartu.map(([l, n]) => (
           <div key={l} className="kartu !rounded-2xl !p-3"><p className="text-2xl font-bold leading-none text-hijau">{n}</p><p className="mt-1 text-xs leading-tight text-tinta/70">{l}</p></div>
