@@ -62,17 +62,17 @@ export default async function Dashboard() {
   const kuisBelum = kuisDaftar.filter((q) => !(q.id in nilaiKuis)).length;
   const panelKuis = (
     <div>
-      {kuisDaftar.length ? (
+      {kuisBelum ? (
         <ul className="divide-y divide-hijau/10">
-          {kuisDaftar.map((q) => (
+          {kuisDaftar.filter((q) => !(q.id in nilaiKuis)).map((q) => (
             <li key={q.id}><Link href={`/dashboard/kuis/${q.id}`} className="flex items-center justify-between gap-3 py-2.5">
               <span className="font-medium leading-snug">{q.judul}</span>
               <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${q.id in nilaiKuis ? "bg-hijau-muda text-hijau-tua" : "bg-kuning/40 text-hijau-tua"}`}>{q.id in nilaiKuis ? (nilaiKuis[q.id] != null ? `Nilai ${nilaiKuis[q.id]}` : "Menunggu nilai") : "Kerjakan"}</span>
             </Link></li>
           ))}
         </ul>
-      ) : <p className="text-sm text-tinta/60">Belum ada kuis yang terbit.</p>}
-      <Link href="/dashboard/kelas" className="mt-2 block text-sm font-medium text-hijau underline">Semua kuis di halaman Kelas</Link>
+      ) : <p className="text-sm text-tinta/60">{kuisDaftar.length ? "Alhamdulillah, semua kuis sudah dikerjakan." : "Belum ada kuis yang terbit."}</p>}
+      <Link href="/dashboard/kelas" className="mt-2 block text-sm font-medium text-hijau underline">Riwayat nilai di halaman Kelas</Link>
     </div>
   );
   const panelRekaman = (
