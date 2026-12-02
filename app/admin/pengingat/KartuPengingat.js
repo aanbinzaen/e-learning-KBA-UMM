@@ -1,14 +1,17 @@
 "use client";
 import { useState } from "react";
-import { ALASAN, susunPesanPengingat } from "@/lib/pesanPengingat";
+import { ALASAN, PANGGILAN, sapaan, susunPesanPengingat } from "@/lib/pesanPengingat";
 
 const lamaTeks = (h) => (h == null ? "Belum pernah masuk" : h === 0 ? "Masuk hari ini" : `${h} hari lalu`);
 
-export default function KartuPengingat({ p }) {
+export default function KartuPengingat({ p: dasar, panggilanBawaan = "" }) {
+  const [panggilan, setPanggilan] = useState(sapaan(dasar.jk, panggilanBawaan));
+  const p = { ...dasar, panggilan };
   const [buka, setBuka] = useState(false);
   const [teks, setTeks] = useState(null);
   const [tersalin, setTersalin] = useState(false);
   const pesan = () => teks ?? susunPesanPengingat(p, typeof window !== "undefined" ? window.location.origin : "");
+  const ganti = (v) => { setPanggilan(v); setTeks(null); };
   const bukaPesan = () => { if (teks == null) setTeks(pesan()); setBuka((b) => !b); };
   const kirimWa = () => window.open(`https://wa.me/${p.whatsapp}?text=${encodeURIComponent(pesan())}`, "_blank", "noopener");
   async function salin() {
@@ -33,6 +36,8 @@ export default function KartuPengingat({ p }) {
         <div className="rounded-2xl bg-hijau-muda/60 p-2"><p className="text-xs text-tinta/65">Kuis dikerjakan</p><p className="text-sm font-bold text-hijau-tua">{p.kuisTerbit ? `${p.kuisSelesai}/${p.kuisTerbit}` : "-"}</p></div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
+        <label className="flex items-center gap-1.5 text-sm text-tinta/75">Panggil:
+          <select value={panggilan} onChange={(e) => ganti(e.target.value)} className="rounded-full border border-hijau/30 bg-white px-3 py-1.5 text-sm font-medium text-hijau" aria-label={`Panggilan untuk ${p.nama}`}>{PANGGILAN.map((x) => <option key={x}>{x}</option>)}</select></label>
         {p.whatsapp
           ? <button type="button" onClick={kirimWa} className="rounded-full bg-[#25D366] px-4 py-2 text-sm font-semibold text-white">Kirim pesan pribadi (WhatsApp)</button>
           : <span className="text-xs text-tinta/60">Nomor WhatsApp belum diisi. Salin pesan lalu kirim lewat grup atau pengajarnya.</span>}
