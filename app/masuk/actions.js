@@ -1,5 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { jalurAman } from "@/lib/lanjut";
 import { supabaseServer, supabaseAdmin } from "@/lib/supabase/server";
 import { kenaliIdentitas, kandidatKode } from "@/lib/identitas";
 
@@ -22,7 +24,12 @@ export async function masuk(_prev, formData) {
 
   const { error } = await supabaseServer().auth.signInWithPassword({ email: profil.auth_email, password });
   if (error) return { galat: GAGAL };
-  redirect(profil.wajib_ganti_password ? "/ganti-password" : ({ admin: "/admin", pengajar: "/guru" }[profil.role] || "/dashboard"));
+  const lanjut = jalurAman(formData.get("lanjut"));
+  if (profil.wajib_ganti_password) {
+    if (lanjut) cookies().set("kbumm_lanjut", lanjut, { path: "/", maxAge: 60 * 60 * 6, httpOnly: true, sameSite: "lax", secure: true });
+    redirect("/ganti-password");
+  }
+  redirect(lanjut || { admin: "/admin", pengajar: "/guru" }[profil.role] || "/dashboard");
 }
 
 export async function keluar() {

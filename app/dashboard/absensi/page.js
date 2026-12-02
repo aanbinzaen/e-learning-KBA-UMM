@@ -6,7 +6,7 @@ export const metadata = { title: "Absensi" };
 const LABEL = { hadir: "Hadir", izin: "Izin", sakit: "Sakit", alpa: "Alpa" };
 const WARNA = { hadir: "bg-hijau-muda text-hijau-tua", izin: "bg-yellow-100 text-yellow-800", sakit: "bg-orange-100 text-orange-800", alpa: "bg-red-100 text-red-700" };
 
-export default async function Absensi() {
+export default async function Absensi({ searchParams }) {
   const { supabase, user, profil } = await ambilSesi();
   const { data: pg } = await supabase.from("peserta_grup").select("grup_id,grup(nama,kelas(jenis_kelamin,tingkat))").eq("profile_id", user.id).maybeSingle();
   if (!pg) return <p className="kartu">Anda belum ditempatkan di grup. Hubungi admin.</p>;
@@ -18,7 +18,8 @@ export default async function Absensi() {
   const status = Object.fromEntries((abs || []).map((a) => [a.pertemuan_id, a.status]));
   const oleh = Object.fromEntries((abs || []).map((a) => [a.pertemuan_id, a.dicatat_oleh]));
   const sekarang = Date.now();
-  const dibuka = (daftar || []).filter((p) => p.absensi_buka);
+  const fokus = (daftar || []).find((p) => p.id === searchParams?.p);
+  const dibuka = (daftar || []).filter((p) => p.absensi_buka && p.id !== fokus?.id);
   const terlaksana = (daftar || []).filter((p) => new Date(p.waktu).getTime() <= sekarang || status[p.id]);
   const hadir = terlaksana.filter((p) => status[p.id] === "hadir").length;
   const persen = terlaksana.length ? Math.round((hadir / terlaksana.length) * 100) : 0;
@@ -31,6 +32,16 @@ export default async function Absensi() {
         <p className="text-sm text-tinta/70">{pg.grup?.kelas?.jenis_kelamin} · {pg.grup?.kelas?.tingkat} · {pg.grup?.nama}</p>
       </section>
 
+      {fokus && (
+        <section className={`rounded-kartu p-5 ${fokus.absensi_buka ? "bg-hijau text-white" : "border-2 border-kuning bg-white"}`}>
+          <p className={`text-sm ${fokus.absensi_buka ? "text-white/80" : "text-tinta/70"}`}>{fokus.absensi_buka ? "Absensi dibuka" : "Absensi pertemuan ini sedang ditutup"}</p>
+          <h2 className="text-xl font-bold">{fokus.judul}</h2>
+          <p className={`mb-4 text-sm ${fokus.absensi_buka ? "text-white/90" : "text-tinta/70"}`}>{tanggalIndo(fokus.waktu)}{status[fokus.id] ? ` · Status Anda: ${LABEL[status[fokus.id]]}` : ""}</p>
+          {fokus.absensi_buka
+            ? <TombolAbsen pertemuanId={fokus.id} awal={status[fokus.id] || null} dikunci={oleh[fokus.id] === "pengajar"} />
+            : <p className="text-sm">Absen mandiri untuk pertemuan ini belum/tidak dibuka. Hubungi pengajar bila Anda ingin mengisi izin atau sakit.</p>}
+        </section>
+      )}
       {dibuka.map((p) => (
         <section key={p.id} className="rounded-kartu bg-hijau p-5 text-white">
           <p className="text-sm text-white/80">Absensi dibuka</p>
@@ -39,7 +50,7 @@ export default async function Absensi() {
           <TombolAbsen pertemuanId={p.id} awal={status[p.id] || null} dikunci={oleh[p.id] === "pengajar"} />
         </section>
       ))}
-      {!dibuka.length && <p className="kartu text-tinta/70">Tidak ada absensi yang sedang dibuka. Pengajar akan membukanya saat pertemuan berlangsung.</p>}
+      {!dibuka.length && !fokus && <p className="kartu text-tinta/70">Tidak ada absensi yang sedang dibuka. Pengajar akan membukanya saat pertemuan berlangsung.</p>}
 
       <section className="kartu space-y-3">
         <h2 className="text-lg font-semibold text-hijau">Kehadiran saya: {persen}%</h2>

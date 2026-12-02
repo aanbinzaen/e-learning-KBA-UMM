@@ -25,7 +25,10 @@ export async function middleware(request) {
   const butuhLogin = path.startsWith("/dashboard") || path.startsWith("/ganti-password");
   if (butuhLogin && !user) {
     const url = request.nextUrl.clone();
+    const tujuan = path + request.nextUrl.search;
     url.pathname = "/masuk";
+    url.search = "";
+    if (path !== "/dashboard") url.searchParams.set("lanjut", tujuan); // setelah masuk, langsung ke tautan yang dibuka
     return NextResponse.redirect(url);
   }
   return response;

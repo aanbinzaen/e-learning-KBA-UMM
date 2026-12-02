@@ -95,6 +95,7 @@ export default async function Guru({ searchParams }) {
         <input name="link" type="url" inputMode="url" className="input" defaultValue={tt?.link || ""} placeholder="https://zoom.us/j/…  atau  https://meet.google.com/…" aria-label="Link kelas" />
       </FormAksi>
     </div>) });
+  item.push({ id: "bagikan", ikon: "bagikan", label: "Bagikan", href: `/guru/bagikan?grup=${aktif.id}` });
   item.push({ id: "reels", ikon: "reels", label: "Reels", href: "/guru/reels" });
   item.push({ id: "pengumuman", ikon: "pengumuman", label: "Pengumuman", href: "/guru/pengumuman" });
 

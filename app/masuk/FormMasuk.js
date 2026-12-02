@@ -12,7 +12,7 @@ function Kirim() {
 
 const PERAN = [["peserta", "Peserta"], ["pengajar", "Pengajar"], ["admin", "Admin"]];
 
-export default function FormMasuk() {
+export default function FormMasuk({ lanjut = "" }) {
   const [state, aksi] = useFormState(masuk, null);
   const [lihat, setLihat] = useState(false);
   const [peran, setPeran] = useState("peserta");
@@ -22,6 +22,7 @@ export default function FormMasuk() {
   const polaKode = /^[A-Za-z]+-\d*$/.test(id);
   return (
     <form action={aksi} className="space-y-4" noValidate>
+      <input type="hidden" name="lanjut" value={lanjut} />
       <div role="tablist" aria-label="Masuk sebagai" className="grid grid-cols-3 gap-2">
         {PERAN.map(([k, l]) => (
           <button key={k} type="button" role="tab" aria-selected={peran === k} onClick={() => pilihPeran(k)}
