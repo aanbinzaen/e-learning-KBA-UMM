@@ -66,7 +66,9 @@ export default async function DetailKelas({ params }) {
               </a>
             )}
             {m.jenis === "gambar" && <a href={`/dashboard/materi/${m.id}`} target="_blank" rel="noopener noreferrer" className="btn-hijau w-full">Buka gambar ukuran penuh</a>}
+            {m.jenis === "gambar" && <a href={`/dashboard/materi/${m.id}?unduh=1`} className="btn w-full border-2 border-hijau/30 text-hijau hover:bg-hijau-muda">Unduh gambar</a>}
             {m.jenis === "pdf" && <a href={`/dashboard/materi/${m.id}`} target="_blank" rel="noopener noreferrer" className="btn-hijau w-full">Buka PDF</a>}
+            {m.jenis === "pdf" && <a href={`/dashboard/materi/${m.id}?unduh=1`} className="btn w-full border-2 border-hijau/30 text-hijau hover:bg-hijau-muda">Unduh PDF</a>}
             {hadirLangsung ? <SelesaiOtomatis /> : <TombolSelesai jenis="materi" itemId={m.id} awal={sudah.has(m.id)} />}
           </article>
         ))}
