@@ -44,6 +44,22 @@ export default function LaporanView({ l, tampilNama = true }) {
         </div>
       </Bagian>
 
+      <Bagian judul="Grup dan Pengajar">
+        <ol className="space-y-4">
+          {l.perGrup.map((g, i) => { const ak = g.pembahasan[g.pembahasan.length - 1]; return (
+            <li key={`gp${g.id}`} className="flex gap-3 border-b border-hijau/10 pb-4 last:border-0 last:pb-0">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-hijau-tua text-sm font-bold text-white">{i + 1}</span>
+              <div className="min-w-0 text-sm">
+                <p className="text-base font-bold text-hijau-tua" dir="auto">{g.nama}</p>
+                <p className="font-semibold">Pengajar: {g.pengajar || "-"}</p>
+                <p className="text-tinta/60">{[g.jk, g.tingkat].filter(Boolean).join(" · ")} · {g.n} peserta · {g.pertemuan} pertemuan · {g.kuis} kuis</p>
+                <p className="font-medium text-hijau">{ak ? `Sampai pembahasan: Pertemuan ke-${g.pembahasan.length}, ${ak.judul}` : "Belum ada pertemuan terlaksana pada periode ini."}</p>
+              </div>
+            </li>
+          ); })}
+        </ol>
+      </Bagian>
+
       <Bagian judul="Capaian per Grup">
         <ul className="space-y-5">
           {l.perGrup.map((g) => (
