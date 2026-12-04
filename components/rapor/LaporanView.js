@@ -84,7 +84,7 @@ export default function LaporanView({ l, tampilNama = true }) {
         </Bagian>
       )}
 
-      {tampilNama && (l.unggulan.length > 0 || l.pendampingan.length > 0) && (
+      {false && (
         <div className="grid gap-5 md:grid-cols-2">
           {[["Berprestasi (skor 70 ke atas)", l.unggulan, "#1E7B34"], ["Perlu pendampingan (skor di bawah 70)", l.pendampingan, "#C0392B"]].map(([j, d, w]) => (
             <section key={j} className="kartu break-inside-avoid"><h2 className="mb-3 text-lg font-bold" style={{ color: w }}>{j}</h2>
