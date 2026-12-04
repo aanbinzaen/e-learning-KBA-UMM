@@ -1,5 +1,5 @@
 import { Donut, BatangH } from "./Grafik";
-import { PREDIKAT, warnaNilai } from "@/lib/rapor";
+import { PREDIKAT, warnaNilai, infoSampulLaporan, pesertaBerurut } from "@/lib/rapor";
 
 const pct = (v) => (v == null ? "-" : `${v}%`);
 const tgl = (iso) => new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" });
@@ -25,7 +25,8 @@ export default function LaporanView({ l, tampilNama = true }) {
       <header className="overflow-hidden rounded-kartu bg-gradient-to-br from-hijau to-hijau-tua p-6 text-white sm:p-8">
         <p className="text-sm font-semibold tracking-[0.2em] text-kuning">LAPORAN PROGRAM</p>
         <h1 className="mt-2 text-3xl font-bold leading-tight sm:text-4xl">Kuliah Bahasa Arab Untuk Meraih Mahabatullah</h1>
-        <p className="mt-3 text-sm text-white/80">Periode: {periode} · Dibuat {tgl(l.dibuat)}</p>
+        <p className="mt-3 text-base font-semibold text-kuning">{[...infoSampulLaporan(l).kelas, infoSampulLaporan(l).pengajar].filter(Boolean).join("  ·  ")}</p>
+        <p className="mt-2 text-sm text-white/80">Periode: {periode} · Dibuat {tgl(l.dibuat)}</p>
       </header>
 
       <Bagian judul="Ringkasan">
@@ -92,6 +93,52 @@ export default function LaporanView({ l, tampilNama = true }) {
           ))}
         </div>
       )}
+      {l.perGrup.map((g, gi) => {
+        const akhir = g.pembahasan[g.pembahasan.length - 1];
+        const tgP = (iso) => new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" });
+        return (
+          <Bagian key={`rg${g.id}`} judul={`Rincian Grup ${gi + 1}: ${g.nama}`}>
+            <div className="space-y-4">
+              <div className="rounded-xl bg-krem p-4 text-sm">
+                <p><b>Pengajar:</b> {g.pengajar || "-"} · {[g.jk, g.tingkat].filter(Boolean).join(" · ")} · {g.n} peserta</p>
+                <p className="mt-1"><b>Pertemuan terlaksana:</b> {g.pertemuan} · <b>Kuis:</b> {g.kuis} · <b>Kehadiran:</b> {pct(g.rataHadir)} · <b>Nilai kuis:</b> {g.rataKuis ?? "-"} · <b>Progres:</b> {pct(g.rataProgres)} · <b>Skor:</b> {g.rataSkor ?? "-"}</p>
+                <p className="mt-2 font-semibold text-hijau-tua">Pembahasan terakhir: {akhir ? `Pertemuan ke-${g.pembahasan.length}, ${akhir.judul} (${tgP(akhir.waktu)})` : "Belum ada pertemuan terlaksana pada periode ini."}</p>
+              </div>
+              {g.pembahasan.length > 0 && (
+                <div>
+                  <p className="mb-2 text-sm font-bold">Pembahasan yang sudah dilalui</p>
+                  <ol className="grid gap-x-6 gap-y-1 text-sm md:grid-cols-2">
+                    {g.pembahasan.map((x, i) => (
+                      <li key={`${x.waktu}${i}`} className={`flex gap-2 break-inside-avoid ${i === g.pembahasan.length - 1 ? "font-bold" : ""}`}><span className="w-6 shrink-0 text-right text-tinta/50">{i + 1}.</span><span className="min-w-0 flex-1" dir="auto">{x.judul || "-"}</span><span className="shrink-0 text-xs text-tinta/50">{tgP(x.waktu)}</span></li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+              {tampilNama && g.terbaik.length > 0 && (
+                <div>
+                  <p className="mb-2 text-sm font-bold">Peserta terbaik</p>
+                  <ul className="space-y-1.5">
+                    {g.terbaik.map((p, i) => (
+                      <li key={`tb${p.kode}${i}`} className="flex items-center gap-3 rounded-xl border border-hijau/15 px-3 py-2 text-sm"><span className="grid h-7 w-7 place-items-center rounded-full font-bold text-white" style={{ background: ["#E0A800", "#9AA5B1", "#B87333"][i] }}>{i + 1}</span><b className="min-w-0 flex-1" dir="auto">{p.nama}</b><span className="text-xs text-tinta/55">Hadir {pct(p.hadir)} · Kuis {p.kuis ?? "-"}</span><b className="text-hijau-tua">{Math.round(p.skor)}</b><b style={{ color: p.warna }}>{p.predikat}</b></li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {tampilNama && g.anggota.length > 0 && (
+                <div className="overflow-x-auto">
+                  <p className="mb-2 text-sm font-bold">Anggota dan nilai ({g.anggota.length})</p>
+                  <table className="w-full text-sm">
+                    <thead><tr className="border-b border-tinta/15 text-left text-xs uppercase text-tinta/55"><th className="py-2 pr-2">No</th><th className="pr-2">Nama</th><th className="pr-2 text-center">Hadir</th><th className="pr-2 text-center">Kuis</th><th className="pr-2 text-center">Skor</th><th>Predikat</th></tr></thead>
+                    <tbody>{g.anggota.map((p, i) => (
+                      <tr key={`${p.kode}${i}`} className="break-inside-avoid border-b border-tinta/10"><td className="py-2 pr-2 text-tinta/50">{i + 1}</td><td className="pr-2 font-semibold" dir="auto">{p.nama}</td><td className="pr-2 text-center">{p.hadir == null ? "-" : `${Math.round(p.hadir)}%`}</td><td className="pr-2 text-center">{p.kuis == null ? "-" : Math.round(p.kuis)}</td><td className="pr-2 text-center font-bold text-hijau-tua">{p.skor == null ? "-" : Math.round(p.skor)}</td><td className="font-semibold" style={{ color: p.warna }}>{p.predikat}</td></tr>
+                    ))}</tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </Bagian>
+        );
+      })}
       <p className="text-xs leading-relaxed text-tinta/55">Skor akhir = kehadiran {l.bobot?.hadir ?? 40}% + nilai kuis {l.bobot?.kuis ?? 40}% + progres belajar {l.bobot?.progres ?? 20}%. Kuis yang belum dikerjakan dihitung 0; esai yang belum dinilai belum dihitung.</p>
     </div>
   );
