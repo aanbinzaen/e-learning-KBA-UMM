@@ -44,6 +44,17 @@ export default function LaporanView({ l, tampilNama = true }) {
         </div>
       </Bagian>
 
+      <Bagian judul="Jumlah Pertemuan yang Diajar">
+        <ul className="space-y-2">
+          {l.pengajarRekap.map((x, i) => (
+            <li key={`pr${i}`} className="flex items-center gap-3 border-b border-hijau/10 pb-2 text-sm last:border-0">
+              <div className="min-w-0 flex-1"><p className="font-bold" dir="auto">{x.nama}</p><p className="text-xs text-tinta/60">{x.grup.length} grup: {x.grup.join(", ")}</p></div>
+              <p className="shrink-0 text-right"><b className="text-2xl text-hijau-tua">{x.pertemuan}</b> <span className="text-xs text-tinta/60">pertemuan</span></p>
+            </li>
+          ))}
+        </ul>
+      </Bagian>
+
       <Bagian judul="Grup dan Pengajar">
         <ol className="space-y-4">
           {l.perGrup.map((g, i) => { const ak = g.pembahasan[g.pembahasan.length - 1]; return (
@@ -52,7 +63,8 @@ export default function LaporanView({ l, tampilNama = true }) {
               <div className="min-w-0 text-sm">
                 <p className="text-base font-bold text-hijau-tua" dir="auto">{g.nama}</p>
                 <p className="font-semibold">Pengajar: {g.pengajar || "-"}</p>
-                <p className="text-tinta/60">{[g.jk, g.tingkat].filter(Boolean).join(" · ")} · {g.n} peserta · {g.pertemuan} pertemuan · {g.kuis} kuis</p>
+                <p className="font-bold text-hijau-tua">Mengajar {g.pertemuan} pertemuan</p>
+                <p className="text-tinta/60">{[g.jk, g.tingkat].filter(Boolean).join(" · ")} · {g.n} peserta · {g.kuis} kuis</p>
                 <p className="font-medium text-hijau">{ak ? `Sampai pembahasan: Pertemuan ke-${g.pembahasan.length}, ${ak.judul}` : "Belum ada pertemuan terlaksana pada periode ini."}</p>
               </div>
             </li>
@@ -144,9 +156,9 @@ export default function LaporanView({ l, tampilNama = true }) {
                 <div className="overflow-x-auto">
                   <p className="mb-2 text-sm font-bold">Anggota dan nilai ({g.anggota.length})</p>
                   <table className="w-full text-sm">
-                    <thead><tr className="border-b border-tinta/15 text-left text-xs uppercase text-tinta/55"><th className="py-2 pr-2">No</th><th className="pr-2">Nama</th><th className="pr-2 text-center">Hadir</th><th className="pr-2 text-center">Kuis</th><th className="pr-2 text-center">Skor</th><th>Predikat</th></tr></thead>
+                    <thead><tr className="border-b border-tinta/15 text-left text-xs uppercase text-tinta/55"><th className="py-2 pr-2">No</th><th className="pr-2">Nama</th><th className="pr-2">No. HP</th><th className="pr-2 text-center">Hadir</th><th className="pr-2 text-center">Kuis</th><th className="pr-2 text-center">Skor</th><th>Predikat</th></tr></thead>
                     <tbody>{g.anggota.map((p, i) => (
-                      <tr key={`${p.kode}${i}`} className="break-inside-avoid border-b border-tinta/10"><td className="py-2 pr-2 text-tinta/50">{i + 1}</td><td className="pr-2 font-semibold" dir="auto">{p.nama}</td><td className="pr-2 text-center">{p.hadir == null ? "-" : `${Math.round(p.hadir)}%`}</td><td className="pr-2 text-center">{p.kuis == null ? "-" : Math.round(p.kuis)}</td><td className="pr-2 text-center font-bold text-hijau-tua">{p.skor == null ? "-" : Math.round(p.skor)}</td><td className="font-semibold" style={{ color: p.warna }}>{p.predikat}</td></tr>
+                      <tr key={`${p.kode}${i}`} className="break-inside-avoid border-b border-tinta/10"><td className="py-2 pr-2 text-tinta/50">{i + 1}</td><td className="pr-2 font-semibold" dir="auto">{p.nama}</td><td className="pr-2 whitespace-nowrap text-tinta/70">{p.hp || "-"}</td><td className="pr-2 text-center">{p.hadir == null ? "-" : `${Math.round(p.hadir)}%`}</td><td className="pr-2 text-center">{p.kuis == null ? "-" : Math.round(p.kuis)}</td><td className="pr-2 text-center font-bold text-hijau-tua">{p.skor == null ? "-" : Math.round(p.skor)}</td><td className="font-semibold" style={{ color: p.warna }}>{p.predikat}</td></tr>
                     ))}</tbody>
                   </table>
                 </div>
