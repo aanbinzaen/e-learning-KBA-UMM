@@ -1,9 +1,17 @@
 import FormAksi from "@/components/FormAksi";
 import { kirimSaran } from "./actions";
+import { supabaseAdmin } from "@/lib/supabase/server";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Kotak Saran", robots: { index: false } };
 
-export default function Saran() {
+export default async function Saran() {
+  let grup = [];
+  try {
+    const { data } = await supabaseAdmin().from("grup").select("id,nama,kelas(jenis_kelamin)").order("nama");
+    grup = data || [];
+  } catch {}
   return (
     <div className="bagian max-w-xl">
       <div className="mb-5 text-center">
@@ -23,12 +31,16 @@ export default function Saran() {
             </select>
           </div>
           <div>
-            <label className="label" htmlFor="isi">Isi saran</label>
-            <textarea id="isi" name="isi" rows="6" required minLength={5} maxLength={2000} className="input !py-3" placeholder="Tulis dengan bahasa yang nyaman. Misalnya: materi terlalu cepat, jadwal kurang pas, atau ingin dibahas tema tertentu." />
+            <label className="label" htmlFor="grup">Ditujukan untuk</label>
+            <select id="grup" name="grup" className="input" defaultValue="">
+              <option value="">Umum / untuk seluruh pengurus</option>
+              {grup.map((g) => <option key={g.id} value={g.id}>{g.kelas?.jenis_kelamin ? `${g.kelas.jenis_kelamin} – ` : ""}{g.nama}</option>)}
+            </select>
+            <p className="mt-1 text-xs text-tinta/60">Pilih grup Anda bila saran ini terkait pengajarnya atau pembelajaran di grup tersebut.</p>
           </div>
           <div>
-            <label className="label" htmlFor="kelas">Kelas / grup <span className="font-normal text-tinta/55">(boleh dikosongkan)</span></label>
-            <input id="kelas" name="kelas" maxLength={80} className="input" placeholder="Contoh: Ikhwan Pemula" />
+            <label className="label" htmlFor="isi">Isi saran</label>
+            <textarea id="isi" name="isi" rows="6" required minLength={5} maxLength={2000} className="input !py-3" placeholder="Tulis dengan bahasa yang nyaman. Misalnya: materi terlalu cepat, jadwal kurang pas, atau ingin dibahas tema tertentu." />
           </div>
           <div>
             <label className="label" htmlFor="nama">Nama <span className="font-normal text-tinta/55">(boleh dikosongkan, tulis hanya bila berkenan)</span></label>

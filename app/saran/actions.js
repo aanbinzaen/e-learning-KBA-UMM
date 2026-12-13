@@ -16,7 +16,12 @@ export async function kirimSaran(_prev, fd) {
     const sejak = new Date(Date.now() - 60_000).toISOString();
     const { count } = await db.from("saran").select("id", { count: "exact", head: true }).gte("dibuat", sejak);
     if ((count || 0) >= 20) return { galat: "Sedang banyak kiriman. Silakan coba lagi beberapa menit lagi." };
-    const { error } = await db.from("saran").insert({ jenis, isi, kelas, nama });
+    let grup_id = String(fd.get("grup") || "");
+    if (/^[0-9a-f-]{36}$/i.test(grup_id)) {
+      const { data: g } = await db.from("grup").select("id").eq("id", grup_id).maybeSingle();
+      if (!g) grup_id = null;
+    } else grup_id = null;
+    const { error } = await db.from("saran").insert({ jenis, isi, kelas, nama, grup_id });
     if (error) return { galat: "Saran belum tersimpan. Silakan coba lagi sebentar lagi." };
   } catch {
     return { galat: "Saran belum tersimpan. Silakan coba lagi sebentar lagi." };
