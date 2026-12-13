@@ -14,7 +14,7 @@ export default async function DashboardLayout({ children }) {
   const nav = [
     ["/dashboard", "Dashboard"],
     ...(profil.role === "peserta" ? [["/dashboard/kelas", "Kelas"], ["/dashboard/absensi", "Absensi"], ["/dashboard/rapor", "Rapor"]] : [["/guru", "Kelola Kelas"], ["/dashboard/kelas", "Lihat Kelas"]]),
-    ["/dashboard/profil", "Profil Saya"],
+    ["/dashboard/profil", "Profil Saya"], ["/saran", "Kotak Saran"],
     ...(profil.role === "admin" ? [["/admin", "Admin"]] : []),
   ];
   return (
