@@ -6,6 +6,7 @@ import KartuPedoman from "@/components/KartuPedoman";
 const MENU = [
   { id: "notif", ikon: "lonceng", label: "Kirim notifikasi", href: "/admin/notifikasi", sorot: true },
   { id: "pengingat", ikon: "peserta", label: "Pengingat peserta", href: "/admin/pengingat" },
+  { id: "menit", ikon: "menit", label: "Menit rekaman", href: "/guru/menit", sorot: true },
   { id: "bagikan", ikon: "bagikan", label: "Bagikan tautan", href: "/guru/bagikan" },
   { id: "pengumuman", ikon: "pengumuman", label: "Pengumuman", href: "/guru/pengumuman" },
   { id: "peserta-baru", ikon: "peserta", label: "Tambah peserta", href: "/admin/peserta/baru" },

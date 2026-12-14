@@ -1,5 +1,6 @@
 // Ikon garis (stroke) yang seragam untuk seluruh menu. Warna mengikuti teks (currentColor).
 const BENTUK = {
+  menit: <><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></>,
   kuis: <><rect x="8" y="2" width="8" height="4" rx="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="m9 13 2 2 4-4" /></>,
   rekaman: <><circle cx="12" cy="12" r="10" /><path d="m10 8 6 4-6 4z" /></>,
   materi: <><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z" /><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z" /></>,
