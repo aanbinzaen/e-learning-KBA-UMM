@@ -317,3 +317,46 @@ export async function kirimPengingat(pertemuanId, _prev) {
   if (r.galat) return { galat: "Notifikasi gagal dikirim. Pastikan SQL 11 sudah dijalankan." };
   return { ok: `Pengingat dikirim ke ${r.terkirim} perangkat peserta.` };
 }
+
+
+// ---- Daftar menit otomatis (Google Gemini membaca video YouTube dari tautannya) ----
+const GEMINI_PROMPT = `Kamu membantu admin kelas bahasa Arab dan kajian Islam berbahasa Indonesia.
+Dengarkan video ini dan bagi isinya menjadi pembahasan-pembahasan berurutan beserta menit mulainya.
+Aturan keluaran:
+- Satu baris satu pembahasan, persis format: MM:SS — judul pembahasan (gunakan H:MM:SS bila lewat satu jam).
+- Mulai dari menit pembicaraan inti dimulai, urut waktu, sekitar 8 sampai 25 baris sesuai panjang video.
+- Judul singkat dan jelas dalam bahasa Indonesia (maksimal sekitar 120 karakter); istilah Arab ditulis dengan huruf Latin.
+- Hanya tulis baris-baris itu, tanpa kalimat pembuka, tanpa penutup, tanpa penjelasan, tanpa tanda bintang.
+- Jangan mengarang menit: bila ragu, gunakan menit yang paling mendekati.`;
+const dua = (x) => String(x).padStart(2, "0");
+const fmtMenit = (d) => { const j = Math.floor(d / 3600), m = Math.floor((d % 3600) / 60), dt = d % 60; return j ? `${j}:${dua(m)}:${dua(dt)}` : `${dua(m)}:${dua(dt)}`; };
+
+export async function buatDaftarMenit(link) {
+  const s = await sesiGuru(); if (!s) return TIDAK;
+  const id = idYouTube(link);
+  if (!id) return { galat: "Isi dulu tautan YouTube yang benar di kolom tautan." };
+  const kunci = process.env.GEMINI_API_KEY;
+  if (!kunci) return { galat: "Kunci Gemini belum dipasang. Admin perlu menambahkan GEMINI_API_KEY di Vercel." };
+  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const ac = new AbortController(); const batas = setTimeout(() => ac.abort(), 52000);
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: "POST", signal: ac.signal,
+      headers: { "Content-Type": "application/json", "x-goog-api-key": kunci },
+      body: JSON.stringify({
+        contents: [{ parts: [{ file_data: { file_uri: `https://www.youtube.com/watch?v=${id}` } }, { text: GEMINI_PROMPT }] }],
+        generationConfig: { temperature: 0.2 },
+      }),
+    });
+    if (r.status === 429) return { galat: "Batas pemakaian harian AI sedang habis. Coba lagi nanti, atau tulis menitnya manual dengan tombol Salin format." };
+    if (r.status === 401 || r.status === 403) return { galat: "Kunci Gemini ditolak. Periksa GEMINI_API_KEY di Vercel." };
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return { galat: /private|unavailable|not.*access/i.test(j?.error?.message || "") ? "Video tidak bisa dibaca AI. Pastikan statusnya Publik atau Tidak Publik (bukan Pribadi)." : "AI belum bisa memproses video ini. Coba lagi sebentar lagi." };
+    const teks = (j?.candidates?.[0]?.content?.parts || []).map((x) => x.text || "").join("\n");
+    const bab = bacaBab(teks);
+    if (!bab.length) return { galat: "AI belum menghasilkan daftar menit yang terbaca. Coba sekali lagi." };
+    return { teks: bab.map((b) => `${fmtMenit(b.detik)} — ${b.judul}`).join("\n"), jumlah: bab.length };
+  } catch (e) {
+    return { galat: e?.name === "AbortError" ? "Prosesnya terlalu lama (video mungkin panjang). Coba lagi, atau isi menit manual." : "Gagal menghubungi AI. Coba lagi sebentar lagi." };
+  } finally { clearTimeout(batas); }
+}

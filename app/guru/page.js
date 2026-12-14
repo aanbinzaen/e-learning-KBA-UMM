@@ -12,6 +12,7 @@ import TombolGambarFaidah from "@/components/TombolGambarFaidah";
 import { tambahFaidahGuru } from "./faidah/actions";
 import { tambahPertemuan, simpanTautanKelas, ubahAbsensiBuka, buatKuis, tambahRekaman, tambahCatatan } from "./actions";
 
+export const maxDuration = 60;
 export default async function Guru({ searchParams }) {
   const { supabase, user, profil, grup } = await wajibGuru();
   const aktif = grup.find((g) => g.id === searchParams.grup) || grup[0];

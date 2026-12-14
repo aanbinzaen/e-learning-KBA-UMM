@@ -15,6 +15,7 @@ import FormPdf from "./FormPdf";
 import FormGambar from "./FormGambar";
 import { kirimPengingat, buatKuis, ubahAbsensiBuka, ubahPertemuan, hapusPertemuan, tambahCatatan, tambahRekaman, simpanBabRekaman, hapusMateri, hapusRekaman } from "@/app/guru/actions";
 
+export const maxDuration = 60;
 export default async function DetailPertemuan({ params }) {
   const { supabase } = await wajibGuru();
   const { data: p } = await supabase.from("pertemuan").select("id,grup_id,judul,waktu,keterangan,absensi_buka,grup(nama)").eq("id", params.id).maybeSingle();
@@ -76,7 +77,7 @@ export default async function DetailPertemuan({ params }) {
             <div className="flex items-center justify-between gap-2"><p className="font-medium">{r.judul}{(r.mulai_detik != null || r.selesai_detik != null) && <span className="ml-2 rounded-full bg-kuning/30 px-2 py-0.5 text-xs font-semibold text-hijau-tua">Klip {dariDetik(r.mulai_detik || 0)}{r.selesai_detik != null ? `–${dariDetik(r.selesai_detik)}` : ""}</span>}</p><TombolHapus aksi={hapusRekaman.bind(null, r.id, p.id)} pesan="Hapus rekaman ini?" /></div>
             <details className="rounded-2xl border-2 border-hijau/15 p-3"><summary className="cursor-pointer text-sm font-medium text-hijau">{bacaBab(r.daftar_menit).length ? `Ubah daftar menit (${bacaBab(r.daftar_menit).length} pembahasan)` : "+ Tambah daftar menit dan pembahasan"}</summary>
               <FormAksi aksi={simpanBabRekaman.bind(null, r.id, p.id)} kirim="Simpan daftar menit" className="mt-3 space-y-3">
-                <SalinFormatBab />
+                <SalinFormatBab idVideo={r.youtube_id} />
                 <textarea name="bab" rows="8" defaultValue={r.daftar_menit || ""} className="input !py-3 font-mono text-sm" aria-label="Daftar menit dan pembahasan" placeholder={"01:40 — Pembukaan kelas dan doa\n04:48 — Faedah dan nasihat belajar"} />
               </FormAksi></details>
           </div>
