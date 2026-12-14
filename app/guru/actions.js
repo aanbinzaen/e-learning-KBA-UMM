@@ -337,24 +337,33 @@ export async function buatDaftarMenit(link) {
   if (!id) return { galat: "Isi dulu tautan YouTube yang benar di kolom tautan." };
   const kunci = process.env.GEMINI_API_KEY;
   if (!kunci) return { galat: "Kunci Gemini belum dipasang. Admin perlu menambahkan GEMINI_API_KEY di Vercel." };
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const daftarModel = [...new Set([process.env.GEMINI_MODEL, "gemini-2.5-flash", "gemini-flash-latest"].filter(Boolean))];
   const ac = new AbortController(); const batas = setTimeout(() => ac.abort(), 52000);
   try {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: "POST", signal: ac.signal,
-      headers: { "Content-Type": "application/json", "x-goog-api-key": kunci },
-      body: JSON.stringify({
-        contents: [{ parts: [{ file_data: { file_uri: `https://www.youtube.com/watch?v=${id}` } }, { text: GEMINI_PROMPT }] }],
-        generationConfig: { temperature: 0.2 },
-      }),
-    });
+    let r, j = {}, model;
+    for (model of daftarModel) {
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: "POST", signal: ac.signal,
+        headers: { "Content-Type": "application/json", "x-goog-api-key": kunci },
+        body: JSON.stringify({
+          contents: [{ parts: [{ file_data: { file_uri: `https://www.youtube.com/watch?v=${id}` } }, { text: GEMINI_PROMPT }] }],
+          // Yang dibutuhkan hanya suaranya: resolusi gambar rendah membuat video panjang (hingga ±3 jam) muat dibaca.
+          generationConfig: { temperature: 0.2, mediaResolution: "MEDIA_RESOLUTION_LOW" },
+        }),
+      });
+      j = await r.json().catch(() => ({}));
+      if (r.status !== 404) break; // 404 = nama model tidak ada lagi: coba model berikutnya
+    }
     if (r.status === 429) return { galat: "Batas pemakaian harian AI sedang habis. Coba lagi nanti, atau tulis menitnya manual dengan tombol Salin format." };
     if (r.status === 401 || r.status === 403) return { galat: "Kunci Gemini ditolak. Periksa GEMINI_API_KEY di Vercel." };
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) return { galat: /private|unavailable|not.*access/i.test(j?.error?.message || "") ? "Video tidak bisa dibaca AI. Pastikan statusnya Publik atau Tidak Publik (bukan Pribadi)." : "AI belum bisa memproses video ini. Coba lagi sebentar lagi." };
+    if (!r.ok) {
+      const pesan = String(j?.error?.message || "").replace(/\s+/g, " ").slice(0, 220);
+      const awal = /private|unavailable|not.*access/i.test(pesan) ? "Video tidak bisa dibaca AI. Pastikan statusnya Publik atau Tidak Publik (bukan Pribadi)." : /token|too long|exceed/i.test(pesan) ? "Video terlalu panjang untuk dibaca sekaligus." : "AI belum bisa memproses video ini.";
+      return { galat: `${awal} (Kode ${r.status}, ${model}: ${pesan || "tanpa keterangan"})` };
+    }
     const teks = (j?.candidates?.[0]?.content?.parts || []).map((x) => x.text || "").join("\n");
     const bab = bacaBab(teks);
-    if (!bab.length) return { galat: "AI belum menghasilkan daftar menit yang terbaca. Coba sekali lagi." };
+    if (!bab.length) return { galat: `AI belum menghasilkan daftar menit yang terbaca (${j?.candidates?.[0]?.finishReason || j?.promptFeedback?.blockReason || "kosong"}). Coba sekali lagi.` };
     return { teks: bab.map((b) => `${fmtMenit(b.detik)} — ${b.judul}`).join("\n"), jumlah: bab.length };
   } catch (e) {
     return { galat: e?.name === "AbortError" ? "Prosesnya terlalu lama (video mungkin panjang). Coba lagi, atau isi menit manual." : "Gagal menghubungi AI. Coba lagi sebentar lagi." };
