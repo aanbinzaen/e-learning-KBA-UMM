@@ -2,6 +2,7 @@ import Link from "next/link";
 import { wajibGuru } from "@/lib/guru";
 import { tanggalIndo } from "@/lib/data";
 import PilihGrup from "@/components/PilihGrup";
+import SalinFormatBab from "@/components/SalinFormatBab";
 import FormAksi from "@/components/FormAksi";
 import FormPdf from "./pertemuan/[id]/FormPdf";
 import FormGambar from "./pertemuan/[id]/FormGambar";
@@ -53,7 +54,8 @@ export default async function Guru({ searchParams }) {
           <div><label className="label" htmlFor="km0">Klip mulai (opsional)</label><input id="km0" name="mulai" className="input" placeholder="10.22" inputMode="numeric" /></div>
           <div><label className="label" htmlFor="ks0">Klip selesai (opsional)</label><input id="ks0" name="selesai" className="input" placeholder="15.45" inputMode="numeric" /></div>
         </div>
-          <div><label className="label" htmlFor="bb0">Daftar menit dan pembahasan (opsional)</label><textarea id="bb0" name="bab" rows="6" className="input !py-3 font-mono text-sm" placeholder={"01:40 — Pembukaan kelas dan doa\n04:48 — Faedah dan nasihat belajar\n09:38 — Praktik mencari isim"} /></div>
+          <SalinFormatBab />
+        <div><label className="label" htmlFor="bb0">Daftar menit dan pembahasan (opsional)</label><textarea id="bb0" name="bab" rows="6" className="input !py-3 font-mono text-sm" placeholder={"01:40 — Pembukaan kelas dan doa\n04:48 — Faedah dan nasihat belajar\n09:38 — Praktik mencari isim"} /></div>
           <p className="text-sm text-tinta/70">Tempel apa adanya, satu baris satu pembahasan: <b>menit — pembahasan</b>. Peserta nanti tinggal mengetuk menitnya.</p>
         <p className="text-sm text-tinta/70">Menit.detik, contoh 10.22. Kosongkan keduanya untuk rekaman utuh.</p>
       </FormAksi>) });

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { wajibGuru } from "@/lib/guru";
 import { keInputWIB } from "@/lib/waktu";
+import SalinFormatBab from "@/components/SalinFormatBab";
 import FormAksi from "@/components/FormAksi";
 import TombolHapus from "@/components/TombolHapus";
 import YouTubePlayer from "@/components/YouTubePlayer";
@@ -75,6 +76,7 @@ export default async function DetailPertemuan({ params }) {
             <div className="flex items-center justify-between gap-2"><p className="font-medium">{r.judul}{(r.mulai_detik != null || r.selesai_detik != null) && <span className="ml-2 rounded-full bg-kuning/30 px-2 py-0.5 text-xs font-semibold text-hijau-tua">Klip {dariDetik(r.mulai_detik || 0)}{r.selesai_detik != null ? `–${dariDetik(r.selesai_detik)}` : ""}</span>}</p><TombolHapus aksi={hapusRekaman.bind(null, r.id, p.id)} pesan="Hapus rekaman ini?" /></div>
             <details className="rounded-2xl border-2 border-hijau/15 p-3"><summary className="cursor-pointer text-sm font-medium text-hijau">{bacaBab(r.daftar_menit).length ? `Ubah daftar menit (${bacaBab(r.daftar_menit).length} pembahasan)` : "+ Tambah daftar menit dan pembahasan"}</summary>
               <FormAksi aksi={simpanBabRekaman.bind(null, r.id, p.id)} kirim="Simpan daftar menit" className="mt-3 space-y-3">
+                <SalinFormatBab />
                 <textarea name="bab" rows="8" defaultValue={r.daftar_menit || ""} className="input !py-3 font-mono text-sm" aria-label="Daftar menit dan pembahasan" placeholder={"01:40 — Pembukaan kelas dan doa\n04:48 — Faedah dan nasihat belajar"} />
               </FormAksi></details>
           </div>
@@ -86,6 +88,7 @@ export default async function DetailPertemuan({ params }) {
             <div><label className="label" htmlFor="km">Klip mulai (opsional)</label><input id="km" name="mulai" className="input" placeholder="10.22" inputMode="numeric" /></div>
             <div><label className="label" htmlFor="ks">Klip selesai (opsional)</label><input id="ks" name="selesai" className="input" placeholder="15.45" inputMode="numeric" /></div>
           </div>
+          <SalinFormatBab />
           <div><label className="label" htmlFor="bb">Daftar menit dan pembahasan (opsional)</label><textarea id="bb" name="bab" rows="6" className="input !py-3 font-mono text-sm" placeholder={"01:40 — Pembukaan kelas dan doa\n04:48 — Faedah dan nasihat belajar\n09:38 — Praktik mencari isim"} /></div>
           <p className="text-sm text-tinta/70">Tempel apa adanya, satu baris satu pembahasan: <b>menit — pembahasan</b>. Peserta nanti tinggal mengetuk menitnya.</p>
           <p className="text-sm text-tinta/70">Tulis menit.detik, contoh 10.22 (menit 10 detik ke-22). Kosongkan keduanya untuk rekaman utuh. Isi untuk memotong kajian pendek dari rekaman panjang.</p>
