@@ -5,6 +5,7 @@ import { ambilSesi } from "@/lib/auth";
 import { bersih } from "@/lib/validasi";
 import { dariInputWIB } from "@/lib/waktu";
 import { idYouTube, keDetik } from "@/lib/youtube";
+import { bacaBab, rapikanBab } from "@/lib/bab";
 import { validasiSoal } from "@/lib/soal";
 import { kirimPush } from "@/lib/push";
 import { supabaseAdmin } from "@/lib/supabase/server";
@@ -104,10 +105,25 @@ export async function tambahRekaman(pertemuanId, grupId, _prev, fd) {
   const baris = { pertemuan_id: pertemuanId, grup_id: grupId, judul, youtube_id: id };
   if (mulai != null) baris.mulai_detik = mulai;
   if (selesai != null) baris.selesai_detik = selesai;
+  const bab = rapikanBab(fd.get("bab"));
+  if (bab) baris.daftar_menit = bab;
   const { error } = await s.supabase.from("rekaman").insert(baris);
+  if (error && bab) return { galat: "Rekaman belum tersimpan. Pastikan SQL 20 (daftar menit) sudah dijalankan." };
   if (error) return (mulai != null || selesai != null) ? { galat: "Klip belum bisa disimpan. Pastikan SQL 15 sudah dijalankan." } : TIDAK;
   segarkan(pertemuanId);
-  return { ok: mulai != null || selesai != null ? "Klip kajian ditambahkan." : "Rekaman ditambahkan." };
+  const n = bacaBab(bab).length;
+  return { ok: `${mulai != null || selesai != null ? "Klip kajian ditambahkan." : "Rekaman ditambahkan."}${n ? ` ${n} menit pembahasan terbaca.` : ""}` };
+}
+
+export async function simpanBabRekaman(id, pertemuanId, _prev, fd) {
+  const s = await sesiGuru(); if (!s) return TIDAK;
+  const bab = rapikanBab(fd.get("bab"));
+  const { error } = await s.supabase.from("rekaman").update({ daftar_menit: bab || null }).eq("id", id);
+  if (error) return { galat: "Belum tersimpan. Pastikan SQL 20 (daftar menit) sudah dijalankan dan Anda pengampu grup ini." };
+  segarkan(pertemuanId);
+  const n = bacaBab(bab).length;
+  if (bab && !n) return { galat: "Tersimpan, tetapi tidak ada baris menit yang terbaca. Tulis per baris, contoh: 01:40 — Pembukaan kelas." };
+  return { ok: n ? `${n} menit pembahasan tersimpan.` : "Daftar menit dikosongkan." };
 }
 
 export async function simpanVideoPendek(pertemuanId, grupId, judul, path) {

@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { ambilSesi } from "@/lib/auth";
 import { tanggalIndo } from "@/lib/data";
 import YouTubePlayer from "@/components/YouTubePlayer";
+import PemutarBab from "@/components/PemutarBab";
+import { bacaBab } from "@/lib/bab";
 import { dariDetik } from "@/lib/youtube";
 import TombolSelesai from "../TombolSelesai";
 import SelesaiOtomatis from "../SelesaiOtomatis";
@@ -79,7 +81,7 @@ export default async function DetailKelas({ params }) {
         <h2 className="text-lg font-semibold text-hijau-tua">Rekaman</h2>
         {(rekaman || []).map((r) => (
           <article key={r.id} className="kartu space-y-3">
-            {r.video_path ? <VideoPendek url={urlVideo[r.id]} judul={r.judul} /> : <YouTubePlayer id={r.youtube_id} judul={r.judul} mulai={r.mulai_detik} selesai={r.selesai_detik} />}
+            {r.video_path ? <VideoPendek url={urlVideo[r.id]} judul={r.judul} /> : (bacaBab(r.daftar_menit).length && r.selesai_detik == null) ? <PemutarBab id={r.youtube_id} judul={r.judul} bab={bacaBab(r.daftar_menit)} mulai={r.mulai_detik} /> : <YouTubePlayer id={r.youtube_id} judul={r.judul} mulai={r.mulai_detik} selesai={r.selesai_detik} />}
             <h3 className="font-semibold">{r.judul}{(r.mulai_detik != null || r.selesai_detik != null) && <span className="ml-2 rounded-full bg-kuning/30 px-2 py-0.5 text-xs font-semibold text-hijau-tua">Klip {dariDetik(r.mulai_detik || 0)}{r.selesai_detik != null ? `–${dariDetik(r.selesai_detik)}` : ""}</span>}</h3>
             {!(r.video_path || r.mulai_detik != null || r.selesai_detik != null) && (hadirLangsung ? <SelesaiOtomatis /> : <TombolSelesai jenis="rekaman" itemId={r.id} awal={sudah.has(r.id)} />)}
           </article>

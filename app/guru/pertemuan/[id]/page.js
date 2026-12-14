@@ -7,10 +7,12 @@ import { keInputWIB } from "@/lib/waktu";
 import FormAksi from "@/components/FormAksi";
 import TombolHapus from "@/components/TombolHapus";
 import YouTubePlayer from "@/components/YouTubePlayer";
+import PemutarBab from "@/components/PemutarBab";
+import { bacaBab } from "@/lib/bab";
 import { dariDetik } from "@/lib/youtube";
 import FormPdf from "./FormPdf";
 import FormGambar from "./FormGambar";
-import { kirimPengingat, buatKuis, ubahAbsensiBuka, ubahPertemuan, hapusPertemuan, tambahCatatan, tambahRekaman, hapusMateri, hapusRekaman } from "@/app/guru/actions";
+import { kirimPengingat, buatKuis, ubahAbsensiBuka, ubahPertemuan, hapusPertemuan, tambahCatatan, tambahRekaman, simpanBabRekaman, hapusMateri, hapusRekaman } from "@/app/guru/actions";
 
 export default async function DetailPertemuan({ params }) {
   const { supabase } = await wajibGuru();
@@ -69,8 +71,12 @@ export default async function DetailPertemuan({ params }) {
       <Kotak judul={`Rekaman YouTube (${rekaman?.length || 0})`}>
         {(rekaman || []).map((r) => (
           <div key={r.id} className="space-y-2">
-            {r.video_path ? <VideoPendek url={urlVideo[r.id]} judul={r.judul} /> : <YouTubePlayer id={r.youtube_id} judul={r.judul} mulai={r.mulai_detik} selesai={r.selesai_detik} />}
+            {r.video_path ? <VideoPendek url={urlVideo[r.id]} judul={r.judul} /> : (bacaBab(r.daftar_menit).length && r.selesai_detik == null) ? <PemutarBab id={r.youtube_id} judul={r.judul} bab={bacaBab(r.daftar_menit)} mulai={r.mulai_detik} /> : <YouTubePlayer id={r.youtube_id} judul={r.judul} mulai={r.mulai_detik} selesai={r.selesai_detik} />}
             <div className="flex items-center justify-between gap-2"><p className="font-medium">{r.judul}{(r.mulai_detik != null || r.selesai_detik != null) && <span className="ml-2 rounded-full bg-kuning/30 px-2 py-0.5 text-xs font-semibold text-hijau-tua">Klip {dariDetik(r.mulai_detik || 0)}{r.selesai_detik != null ? `–${dariDetik(r.selesai_detik)}` : ""}</span>}</p><TombolHapus aksi={hapusRekaman.bind(null, r.id, p.id)} pesan="Hapus rekaman ini?" /></div>
+            <details className="rounded-2xl border-2 border-hijau/15 p-3"><summary className="cursor-pointer text-sm font-medium text-hijau">{bacaBab(r.daftar_menit).length ? `Ubah daftar menit (${bacaBab(r.daftar_menit).length} pembahasan)` : "+ Tambah daftar menit dan pembahasan"}</summary>
+              <FormAksi aksi={simpanBabRekaman.bind(null, r.id, p.id)} kirim="Simpan daftar menit" className="mt-3 space-y-3">
+                <textarea name="bab" rows="8" defaultValue={r.daftar_menit || ""} className="input !py-3 font-mono text-sm" aria-label="Daftar menit dan pembahasan" placeholder={"01:40 — Pembukaan kelas dan doa\n04:48 — Faedah dan nasihat belajar"} />
+              </FormAksi></details>
           </div>
         ))}
         <FormAksi aksi={tambahRekaman.bind(null, p.id, p.grup_id)} kirim="Tambah rekaman" reset className="space-y-4 rounded-2xl border-2 border-hijau/15 p-4">
@@ -80,6 +86,8 @@ export default async function DetailPertemuan({ params }) {
             <div><label className="label" htmlFor="km">Klip mulai (opsional)</label><input id="km" name="mulai" className="input" placeholder="10.22" inputMode="numeric" /></div>
             <div><label className="label" htmlFor="ks">Klip selesai (opsional)</label><input id="ks" name="selesai" className="input" placeholder="15.45" inputMode="numeric" /></div>
           </div>
+          <div><label className="label" htmlFor="bb">Daftar menit dan pembahasan (opsional)</label><textarea id="bb" name="bab" rows="6" className="input !py-3 font-mono text-sm" placeholder={"01:40 — Pembukaan kelas dan doa\n04:48 — Faedah dan nasihat belajar\n09:38 — Praktik mencari isim"} /></div>
+          <p className="text-sm text-tinta/70">Tempel apa adanya, satu baris satu pembahasan: <b>menit — pembahasan</b>. Peserta nanti tinggal mengetuk menitnya.</p>
           <p className="text-sm text-tinta/70">Tulis menit.detik, contoh 10.22 (menit 10 detik ke-22). Kosongkan keduanya untuk rekaman utuh. Isi untuk memotong kajian pendek dari rekaman panjang.</p>
         </FormAksi>
       </Kotak>
