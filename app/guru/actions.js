@@ -331,14 +331,18 @@ Aturan keluaran:
 const dua = (x) => String(x).padStart(2, "0");
 const fmtMenit = (d) => { const j = Math.floor(d / 3600), m = Math.floor((d % 3600) / 60), dt = d % 60; return j ? `${j}:${dua(m)}:${dua(dt)}` : `${dua(m)}:${dua(dt)}`; };
 
-export async function buatDaftarMenit(link) {
+// Memproses satu potongan video (mulaiDetik .. mulaiDetik+panjangDetik). Pemanggil menggabungkan potongan-potongan.
+export async function buatDaftarMenit(link, mulaiDetik = 0, panjangDetik = 900) {
   const s = await sesiGuru(); if (!s) return TIDAK;
   const id = idYouTube(link);
   if (!id) return { galat: "Isi dulu tautan YouTube yang benar di kolom tautan." };
   const kunci = process.env.GEMINI_API_KEY;
   if (!kunci) return { galat: "Kunci Gemini belum dipasang. Admin perlu menambahkan GEMINI_API_KEY di Vercel." };
+  const awal = Math.max(0, Math.floor(+mulaiDetik || 0)), akhir = awal + Math.max(60, Math.min(1800, Math.floor(+panjangDetik || 900)));
+  const prompt = `${GEMINI_PROMPT}
+Catatan penting: video ini hanyalah POTONGAN dari kajian yang lebih panjang. Tulis menit RELATIF terhadap awal potongan ini (awal potongan = 00:00). Untuk potongan ini cukup 3 sampai 8 baris. Bila potongan ini masih lanjutan satu pembahasan yang sama dari awal sampai akhir, tulis satu baris saja di 00:00.`;
   const daftarModel = [...new Set([process.env.GEMINI_MODEL, "gemini-2.5-flash", "gemini-flash-latest"].filter(Boolean))];
-  const ac = new AbortController(); const batas = setTimeout(() => ac.abort(), 52000);
+  const ac = new AbortController(); const batas = setTimeout(() => ac.abort(), 54000);
   try {
     let r, j = {}, model;
     for (model of daftarModel) {
@@ -346,26 +350,28 @@ export async function buatDaftarMenit(link) {
         method: "POST", signal: ac.signal,
         headers: { "Content-Type": "application/json", "x-goog-api-key": kunci },
         body: JSON.stringify({
-          contents: [{ parts: [{ file_data: { file_uri: `https://www.youtube.com/watch?v=${id}` } }, { text: GEMINI_PROMPT }] }],
-          // Yang dibutuhkan hanya suaranya: resolusi gambar rendah membuat video panjang (hingga ±3 jam) muat dibaca.
+          contents: [{ parts: [{ file_data: { file_uri: `https://www.youtube.com/watch?v=${id}` }, video_metadata: { start_offset: `${awal}s`, end_offset: `${akhir}s` } }, { text: prompt }] }],
           generationConfig: { temperature: 0.2, mediaResolution: "MEDIA_RESOLUTION_LOW" },
         }),
       });
       j = await r.json().catch(() => ({}));
-      if (r.status !== 404) break; // 404 = nama model tidak ada lagi: coba model berikutnya
+      if (r.status !== 404) break;
     }
     if (r.status === 429) return { galat: "Batas pemakaian harian AI sedang habis. Coba lagi nanti, atau tulis menitnya manual dengan tombol Salin format." };
     if (r.status === 401 || r.status === 403) return { galat: "Kunci Gemini ditolak. Periksa GEMINI_API_KEY di Vercel." };
     if (!r.ok) {
       const pesan = String(j?.error?.message || "").replace(/\s+/g, " ").slice(0, 220);
-      const awal = /private|unavailable|not.*access/i.test(pesan) ? "Video tidak bisa dibaca AI. Pastikan statusnya Publik atau Tidak Publik (bukan Pribadi)." : /token|too long|exceed/i.test(pesan) ? "Video terlalu panjang untuk dibaca sekaligus." : "AI belum bisa memproses video ini.";
-      return { galat: `${awal} (Kode ${r.status}, ${model}: ${pesan || "tanpa keterangan"})` };
+      if (r.status === 400 && awal > 0) return { baris: [], habis: true }; // potongan melewati akhir video
+      const dasar = /private|unavailable|not.*access/i.test(pesan) ? "Video tidak bisa dibaca AI. Pastikan statusnya Publik atau Tidak Publik (bukan Pribadi)." : "AI belum bisa memproses video ini.";
+      return { galat: `${dasar} (Kode ${r.status}, ${model}: ${pesan || "tanpa keterangan"})` };
     }
     const teks = (j?.candidates?.[0]?.content?.parts || []).map((x) => x.text || "").join("\n");
-    const bab = bacaBab(teks);
-    if (!bab.length) return { galat: `AI belum menghasilkan daftar menit yang terbaca (${j?.candidates?.[0]?.finishReason || j?.promptFeedback?.blockReason || "kosong"}). Coba sekali lagi.` };
-    return { teks: bab.map((b) => `${fmtMenit(b.detik)} — ${b.judul}`).join("\n"), jumlah: bab.length };
+    let bab = bacaBab(teks);
+    // Menit dari AI umumnya relatif terhadap potongan; bila ternyata sudah mutlak (semua >= awal), jangan ditambah lagi.
+    const mutlak = awal > 0 && bab.length && bab.every((b) => b.detik >= awal - 30);
+    bab = bab.map((b) => ({ detik: mutlak ? b.detik : b.detik + awal, judul: b.judul }));
+    return { baris: bab, habis: false };
   } catch (e) {
-    return { galat: e?.name === "AbortError" ? "Prosesnya terlalu lama (video mungkin panjang). Coba lagi, atau isi menit manual." : "Gagal menghubungi AI. Coba lagi sebentar lagi." };
+    return { galat: e?.name === "AbortError" ? "Satu potongan video terlalu lama diproses. Coba lagi." : "Gagal menghubungi AI. Coba lagi sebentar lagi." };
   } finally { clearTimeout(batas); }
 }
