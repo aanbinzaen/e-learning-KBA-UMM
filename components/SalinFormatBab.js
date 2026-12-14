@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState, useTransition } from "react";
 import { buatDaftarMenit } from "@/app/guru/actions";
+import { idYouTube } from "@/lib/youtube";
 
 const CONTOH = `01:40 — Pembukaan kelas, salam, dan doa pembuka
 04:48 — Faedah dan nasihat belajar
@@ -31,6 +32,14 @@ export default function SalinFormatBab({ idVideo }) {
   const [proses, mulai] = useTransition();
   const [pesan, setPesan] = useState(null);
   const akar = useRef(null);
+  const keGemini = () => {
+    const form = akar.current?.closest("form");
+    const id = idYouTube(idVideo || form?.querySelector('input[name="link"]')?.value || "");
+    if (!id) { setPesan({ galat: "Isi dulu tautan YouTube yang benar di kolom tautan." }); return; }
+    const teks = `Video: https://www.youtube.com/watch?v=${id}\n\n${PERMINTAAN}`;
+    window.open("https://gemini.google.com/app", "_blank", "noopener"); // dibuka dulu agar tidak diblokir peramban
+    salin(teks).then(() => setPesan({ ok: "Permintaan dan link video sudah tersalin, Gemini terbuka di tab baru. Di Gemini: tekan lama kolom pesan, pilih Tempel, lalu kirim. Setelah jawaban muncul, salin jawabannya dan tempel di kolom daftar menit di bawah." }));
+  };
   const otomatis = () => {
     const form = akar.current?.closest("form");
     const kolom = form?.querySelector('textarea[name="bab"]');
@@ -70,7 +79,8 @@ export default function SalinFormatBab({ idVideo }) {
         <button type="button" onClick={() => ketuk("f", CONTOH)} className="min-h-[44px] rounded-full border-2 border-hijau/30 bg-white px-4 text-sm font-medium text-hijau hover:bg-hijau-muda">{tanda === "f" ? "Format tersalin" : "Salin contoh format"}</button>
         <button type="button" onClick={() => ketuk("p", PERMINTAAN)} className="min-h-[44px] rounded-full border-2 border-kuning bg-kuning/30 px-4 text-sm font-medium text-hijau-tua hover:bg-kuning/50">{tanda === "p" ? "Permintaan tersalin" : "Salin permintaan untuk AI"}</button>
       </div>
-      <button type="button" onClick={otomatis} disabled={proses} className="mt-2 min-h-[48px] w-full rounded-full bg-hijau px-4 text-sm font-semibold text-white hover:bg-hijau-tua disabled:opacity-60">{proses ? "AI sedang menyimak video… (bisa beberapa menit)" : "Buat daftar menit otomatis (AI)"}</button>
+      <button type="button" onClick={keGemini} className="mt-2 min-h-[48px] w-full rounded-full bg-hijau px-4 text-sm font-semibold text-white hover:bg-hijau-tua">Buka Gemini (permintaan dan link otomatis tersalin)</button>
+      <button type="button" onClick={otomatis} disabled={proses} className="mt-2 min-h-[44px] w-full rounded-full border-2 border-hijau/40 bg-white px-4 text-sm font-medium text-hijau hover:bg-hijau-muda disabled:opacity-60">{proses ? "AI sedang menyimak video… (bisa beberapa menit)" : "Atau isi otomatis di sini (lebih lambat)"}</button>
       {pesan?.galat && <p role="alert" className="mt-2 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{pesan.galat}</p>}
       {pesan?.info && proses && <p role="status" className="mt-2 rounded-xl bg-white px-3 py-2 text-sm text-hijau-tua">{pesan.info}</p>}
       {pesan?.ok && <p role="status" className="mt-2 rounded-xl bg-white px-3 py-2 text-sm text-hijau-tua">{pesan.ok}</p>}
